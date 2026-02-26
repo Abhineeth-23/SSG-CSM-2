@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL // PROJECT ANOMALY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #E11D48; /* Crimson focus for Phase II */
+            --primary-glow: rgba(225, 29, 72, 0.4);
+            --bg-dark: #050505;
+            --panel-bg: #111;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #14B8A6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 50%, #1a1014 0%, #000 100%),
+                linear-gradient(rgba(225, 29, 72, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(225, 29, 72, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        /* CRT Overlay Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .terminal-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 85vh;
+            background: var(--panel-bg);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            box-shadow: 0 0 30px var(--primary-glow), inset 0 0 20px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        .terminal-header {
+            border-bottom: 1px solid var(--primary);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(225, 29, 72, 0.05);
+        }
+
+        .header-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .blink { animation: blinker 1.5s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        .terminal-body {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Glitchy Transitions */
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); filter: blur(2px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        
+        .anomaly-title {
+            font-size: 36px;
+            color: #fff;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px rgba(255,255,255,0.3);
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+        }
+
+        .narrative-text {
+            font-size: 22px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            max-width: 900px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .math-block {
+            font-size: 30px;
+            color: var(--accent);
+            background: #000;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px dashed var(--accent);
+            display: inline-block;
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+
+        .code-block {
+            background: #000;
+            padding: 20px;
+            border-radius: 6px;
+            color: var(--accent);
+            font-size: 18px;
+            border: 1px solid #333;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+
+        /* PIN Pad Styles */
+        .pin-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .pin-display {
+            background: #000;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-size: 40px;
+            letter-spacing: 15px;
+            padding: 15px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            width: 300px;
+            text-align: center;
+            min-height: 85px;
+            box-shadow: inset 0 0 15px rgba(225,29,72,0.5);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .key-btn {
+            background: #111;
+            border: 1px solid var(--primary);
+            color: #fff;
+            font-size: 24px;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .key-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .key-action {
+            background: rgba(225,29,72,0.2);
+        }
+
+        .access-granted {
+            color: #10B981 !important;
+            border-color: #10B981 !important;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.5) !important;
+            animation: pulse 1s infinite;
+        }
+
+        .access-denied {
+            color: #E11D48 !important;
+            border-color: #E11D48 !important;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        /* Controls */
+        .terminal-controls {
+            border-top: 1px solid #333;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.5);
+        }
+
+        button.nav-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+        }
+
+        button.nav-btn:hover:not(:disabled) {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        button.nav-btn:disabled {
+            border-color: #333;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0; left: 0;
+            height: 3px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="header-title"><i class="fa-solid fa-server"></i> PROJECT ANOMALY // PHASE_2_VAULT</div>
+            <div class="status-indicator">
+                <i class="fa-solid fa-circle blink" style="color: var(--primary); font-size: 10px;"></i>
+                VAULT SECURED
+            </div>
+        </div>
+
+        <div class="terminal-body" id="display-area">
+            <!-- Content Injected via JS -->
+        </div>
+
+        <div class="terminal-controls" id="controls">
+            <button class="nav-btn" id="btn-prev" onclick="navigate(-1)"><i class="fa-solid fa-chevron-left"></i> Previous</button>
+            <span id="counter" style="align-self: center; color: var(--text-muted);">0 / 0</span>
+            <button class="nav-btn" id="btn-next" onclick="navigate(1)">Next Sector <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <script>
+        const sequence = [
+            {
+                title: "VAULT PROTOCOL INITIATED",
+                text: "Welcome to Phase II, Analysts.<br><br>You are tasked with uncovering a 4-digit master PIN to access the core. Decode the mathematical and logic anomalies in the following sectors to extract the individual keys.",
+                question: ">> PROCEED TO SECTOR 1"
+            },
+            {
+                title: "SECTOR 1: The Perfect Shape",
+                text: "I am symmetric.<br>My mean = median = mode.<br>I am defined by μ and σ².",
+                question: "Who am I?"
+            },
+            {
+                title: "SECTOR 2: The Collective Echo",
+                text: "You want to know the average height of everyone on Earth, but you only have time to measure 100 people. You calculate their average. If you grab a different 100 people, the average changes. If you do this 1,000 times and plot those averages, they form a beautiful curve of their own.",
+                question: "What is this 'distribution of averages' called?"
+            },
+            {
+                title: "SECTOR 3: The Diminishing Error",
+                text: "Sample Variance Detected.<br><br>The Scenario: You calculate the mean of a sample.<br>The Problem: It's not the true population mean.<br>The Clue: As your sample size (n) goes UP, my value goes DOWN.",
+                customHtml: "<div class='math-block'>σ / √n</div>",
+                question: "What am I?"
+            },
+            {
+                title: "SECTOR 4: Medical AI Failure",
+                text: "Emergency! System Compromised.<br><br>Type I: A 'False Alarm' (Healthy labeled as Sick).<br>Type II: A 'False Negative' (Sick labeled as Healthy).",
+                question: "Which error is more dangerous for a Cancer Detection AI? (Type I or II)"
+            },
+            {
+                title: "KEY EXTRACTION: Digits 1 & 2",
+                text: "Analyze the logic to extract the first two digits of the PIN.",
+                customHtml: `
+                    <div style="display: flex; gap: 30px;">
+                        <div style="flex:1; border: 1px solid #333; padding: 20px; border-radius: 8px;">
+                            <h3 style="color:var(--accent); margin-bottom:10px;">Digit 1: The Identity Key</h3>
+                            <p>Task: Calculate the length of the string.</p>
+                            <div class="code-block">digit_1 = len("PYTHON")</div>
+                        </div>
+                        <div style="flex:1; border: 1px solid #333; padding: 20px; border-radius: 8px;">
+                            <h3 style="color:var(--accent); margin-bottom:10px;">Digit 2: Decision Gate</h3>
+                            <p>Task: Trace the logic flow.</p>
+                            <div class="code-block">pwr = True\nif pwr == True:\n  code = 3\nelse:\n  code = 8</div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "KEY EXTRACTION: Digits 3 & 4",
+                text: "Analyze the logic to extract the final two digits of the PIN.",
+                customHtml: `
+                    <div style="display: flex; gap: 30px;">
+                        <div style="flex:1; border: 1px solid #333; padding: 20px; border-radius: 8px;">
+                            <h3 style="color:var(--accent); margin-bottom:10px;">Digit 3: Data Scanner</h3>
+                            <p>Task: Count the 'Errors' (1s).</p>
+                            <div class="code-block">status = [1, 1, 0, 1, 1, 1]</div>
+                        </div>
+                        <div style="flex:1; border: 1px solid #333; padding: 20px; border-radius: 8px;">
+                            <h3 style="color:var(--accent); margin-bottom:10px;">Digit 4: Final Signal</h3>
+                            <p>Task: Solve the summation.</p>
+                            <div class="code-block">x = 5\ny = 4\ndigit_4 = x + y</div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "FINAL OVERRIDE",
+                isPinPad: true
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentPin = "";
+        const CORRECT_PIN = "6359"; // Derived from puzzles: len("PYTHON")=6, code=3, sum of 1s=5, 5+4=9
+
+        const displayArea = document.getElementById('display-area');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const counter = document.getElementById('counter');
+        const progress = document.getElementById('progress');
+
+        function renderSlide(index) {
+            const data = sequence[index];
+            displayArea.innerHTML = '';
+            currentPin = ""; // Reset PIN on slide load
+            
+            if (data.isPinPad) {
+                renderPinPad();
+            } else {
+                let html = `
+                    <div class="fade-in">
+                        <h2 class="anomaly-title">${data.title}</h2>
+                        <div class="narrative-text">${data.text}</div>
+                        ${data.customHtml ? data.customHtml : ''}
+                        ${data.question ? `<div class="question-text">${data.question}</div>` : ''}
+                    </div>
+                `;
+                displayArea.innerHTML = html;
+            }
+
+            // Update UI Controls
+            btnPrev.disabled = index === 0;
+            
+            if (index === sequence.length - 1) {
+                btnNext.style.display = 'none'; // Hide next on final screen
+            } else {
+                btnNext.style.display = 'block';
+                btnNext.disabled = false;
+            }
+
+            counter.innerText = `${index} / ${sequence.length - 1}`;
+            progress.style.width = `${(index / (sequence.length - 1)) * 100}%`;
+        }
+
+        function renderPinPad() {
+            displayArea.innerHTML = `
+                <div class="fade-in" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                    <h2 class="anomaly-title" style="border:none; text-align:center; padding:0; text-shadow: 0 0 20px var(--primary);">SYSTEM LOCKED</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">INPUT 4-DIGIT DECRYPTION KEY</p>
+                    
+                    <div class="pin-container">
+                        <div class="pin-display" id="pin-display">_ _ _ _</div>
+                        <div class="keypad">
+                            <button class="key-btn" onclick="pressKey('1')">1</button>
+                            <button class="key-btn" onclick="pressKey('2')">2</button>
+                            <button class="key-btn" onclick="pressKey('3')">3</button>
+                            <button class="key-btn" onclick="pressKey('4')">4</button>
+                            <button class="key-btn" onclick="pressKey('5')">5</button>
+                            <button class="key-btn" onclick="pressKey('6')">6</button>
+                            <button class="key-btn" onclick="pressKey('7')">7</button>
+                            <button class="key-btn" onclick="pressKey('8')">8</button>
+                            <button class="key-btn" onclick="pressKey('9')">9</button>
+                            <button class="key-btn key-action" onclick="pressKey('CLEAR')">CLR</button>
+                            <button class="key-btn" onclick="pressKey('0')">0</button>
+                            <button class="key-btn key-action" onclick="checkPin()">ENT</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function pressKey(val) {
+            if (val === 'CLEAR') {
+                currentPin = "";
+            } else if (currentPin.length < 4 && val !== 'ENT') {
+                currentPin += val;
+            }
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            const display = document.getElementById('pin-display');
+            if(!display) return;
+            
+            // Format to show dots/numbers and underscores
+            let displayStr = "";
+            for(let i=0; i<4; i++) {
+                if (i < currentPin.length) displayStr += currentPin[i] + " ";
+                else displayStr += "_ ";
+            }
+            display.innerText = displayStr.trim();
+            
+            // Reset classes
+            display.className = 'pin-display';
+        }
+
+        function checkPin() {
+            const display = document.getElementById('pin-display');
+            if (currentPin === CORRECT_PIN) {
+                display.innerText = "ACCESS";
+                display.classList.add('access-granted');
+                setTimeout(() => {
+                    displayArea.innerHTML = `
+                        <div class="fade-in" style="text-align: center; margin-top: 100px;">
+                            <i class="fa-solid fa-unlock-keyhole" style="font-size: 80px; color: #10B981; margin-bottom: 30px;"></i>
+                            <h1 style="color: #10B981; font-size: 50px; text-shadow: 0 0 30px #10B981;">VAULT UNLOCKED</h1>
+                            <p style="font-size: 24px; margin-top: 20px;">Verification complete. Present terminal to Faculty Overseer for reward.</p>
+                        </div>
+                    `;
+                }, 1500);
+            } else {
+                display.innerText = "DENIED";
+                display.classList.add('access-denied');
+                setTimeout(() => {
+                    currentPin = "";
+                    updatePinDisplay();
+                }, 1000);
+            }
+        }
+
+        function navigate(dir) {
+            const newIndex = currentIndex + dir;
+            if (newIndex >= 0 && newIndex < sequence.length) {
+                currentIndex = newIndex;
+                renderSlide(currentIndex);
+            }
+        }
+
+        // Catch keyboard input for the PIN pad
+        document.addEventListener('keydown', (e) => {
+            if (sequence[currentIndex].isPinPad) {
+                if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+                if (e.key === 'Backspace') pressKey('CLEAR');
+                if (e.key === 'Enter') checkPin();
+            }
+        });
+
+        // Initialize
+        renderSlide(currentIndex);
+    </script>
+</body>
+</html>
